@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+server/__pycache__/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Runtime / local
+downloads/
+.DS_Store
+*.log
+
+# Env
+.env
+.env.local

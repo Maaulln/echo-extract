@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+
+  --color-abyss: #050505;
+  --color-ink: #0a0a0a;
+  --color-mist: rgba(255, 255, 255, 0.64);
+  --color-jade: #34d399;
+  --color-violet-glow: #a78bfa;
+
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-magnetic: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shadow-halo: 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 24px 64px -24px rgba(0, 0, 0, 0.9);
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-abyss);
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(52, 211, 153, 0.28);
+  color: #fff;
+}
+
+/* ---------- scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  border: 3px solid var(--color-abyss);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- ambient mesh backdrop (fixed, cheap gradients) ---------- */
+.mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      52% 42% at 18% 12%,
+      rgba(52, 211, 153, 0.13) 0%,
+      rgba(52, 211, 153, 0) 62%
+    ),
+    radial-gradient(
+      46% 40% at 84% 8%,
+      rgba(167, 139, 250, 0.12) 0%,
+      rgba(167, 139, 250, 0) 62%
+    ),
+    radial-gradient(
+      60% 50% at 50% 108%,
+      rgba(52, 211, 153, 0.06) 0%,
+      rgba(52, 211, 153, 0) 60%
+    ),
+    radial-gradient(
+      34% 30% at 78% 64%,
+      rgba(167, 139, 250, 0.06) 0%,
+      rgba(167, 139, 250, 0) 60%
+    );
+  animation: meshDrift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes meshDrift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(1.5%, 1.2%, 0) scale(1.04);
+  }
+}
+
+/* ---------- film grain (fixed overlay, never scrolls) ---------- */
+.grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 1.4s steps(4) infinite;
+}
+
+@keyframes grainShift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-3%, 2%, 0);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0);
+  }
+  75% {
+    transform: translate3d(-2%, -2%, 0);
+  }
+  100% {
+    transform: translate3d(3%, 3%, 0);
+  }
+}
+
+/* ---------- motion tokens ---------- */
+@utility ease-fluid {
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@utility ease-magnetic {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* scroll reveal base state (JS toggles the "in" state) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 2.5rem, 0);
+  filter: blur(10px);
+  transition:
+    opacity 0.9s var(--ease-fluid),
+    transform 0.9s var(--ease-fluid),
+    filter 0.9s var(--ease-fluid);
+}
+.reveal.reveal-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .mesh,
+  .grain {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
